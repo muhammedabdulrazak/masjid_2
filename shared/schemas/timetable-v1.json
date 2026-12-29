@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "integer",
+      "const": 1
+    },
+    "year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Year"
+    },
+    "masjid_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Masjid Id"
+    },
+    "timezone": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timezone"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Metadata",
+      "type": "object"
+    },
+    "prayer_timings": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "type": "string"
+        },
+        "propertyNames": {
+          "enum": [
+            "fajr",
+            "sunrise",
+            "dhuhr",
+            "asr",
+            "maghrib",
+            "isha",
+            "jumuah",
+            "ishraq"
+          ]
+        },
+        "type": "object",
+        "required": [
+          "fajr",
+          "sunrise",
+          "dhuhr",
+          "asr",
+          "maghrib",
+          "isha"
+        ]
+      },
+      "title": "Prayer Timings",
+      "type": "object",
+      "propertyNames": {
+        "format": "date"
+      },
+      "minProperties": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "prayer_timings"
+  ],
+  "title": "Timetable",
+  "type": "object"
+}

@@ -1,0 +1,27 @@
+# Prayer and content rules
+
+## Calculation and approval
+
+The server port follows the original solar equations, method constants, one-minute Dhuhr safety margin and Asr school factors. Automatic values are local estimates. The selected IANA zone is applied separately to each event. Twilight is bounded by half the night, one seventh or a fraction of night equal to the prayer angle divided by 60. Where sunrise or sunset is unavailable, the calculation uses latitude 48.5° in the same hemisphere. Confirm local scholarly guidance, particularly for polar regions and seasonal clock changes. An Isha interval is measured from astronomical sunset. Per-prayer adjustments are applied after calculation.
+
+1. An approved date is the display source. Draft creation, import or editing never replaces the published row until approval.
+2. If no approval exists, the server computes automatic times using current Masjid settings. This keeps dates outside the generated years available. Changing settings does not invalidate existing approvals.
+3. A manual draft starts with the existing draft, then the approved record, then the automatic result. A time replaces that prayer, then a minute delta is applied if supplied. Regeneration preserves dates with manual or imported entries by default. Choosing replacement creates new drafts. Approval publishes exactly the selected dates with drafts.
+4. The default 2027 through 2036 range has 3,653 dates. Generate up to twenty years at a time. The review table and yearly JSON show drafts ahead of published data unless **Published only** is checked. Metadata includes source, manual and approval flags, method, coordinates, zone, version and timestamps.
+
+Use the Excel template or CSV with headers `date,fajr,sunrise,dhuhr,asr,maghrib,isha`. Optional columns are jumuah and ishraq. Use ISO dates and 24-hour HH:MM times or Excel time cells. Fill all dates between the first and last provided rows. Partial ranges are allowed. An explicit JSON year requires the entire year. The [JSON contract](../shared/schemas/timetable-v1.json) accepts the yearly export. Imported metadata never grants approval. Preview validation checks duplicates, missing dates, format and size before any timetable changes. The preview belongs to its uploader, expires in an hour and can be committed once. Confirmation writes the entire batch transactionally.
+
+## Iqamat and prayer states
+
+A temporary rule wins over a specific date, Ramadan, a season, weekday and default, in that order. Later matching rules win ties. Use locally approved Gregorian dates for Ramadan and annual seasons. Monday is day 0, Sunday day 6. On Fridays Jumu’ah replaces Dhuhr in the event sequence. Fixed Iqamat earlier than Azan rolls to the next day if it is within six hours. Otherwise the ordinary default applies. Offset rules add elapsed minutes and can cross midnight. The defaults are Fajr +25, Maghrib +7 and all others +15.
+
+Azan ends at the earlier of the configured alert duration or Iqamat. Iqamat starts the 20-second Saf display, followed by the configured Salah interval. Dhikr follows Salah. Content never preempts these phases. For prayer-relative scheduling choose Azan, Iqamat or the end of Salah and a signed offset in minutes. Use negative values before an event. For after Jumu’ah choose the Jumu’ah prayer and the Salah end anchor. Ordinary content due during a protected phase waits or skips according to the interruption policy.
+
+## Scheduling
+
+- Enter local dates in the Masjid timezone. Nonexistent local starts during a clock change are rejected. Daily schedules skip a missing wall time. The first occurrence of a repeated wall time is used. Interval cadence uses elapsed seconds.
+- An interval runs from start to start and must be at least the display duration. A daily window restarts the interval at opening, inclusive, and closes exclusively. Use two rules for a window crossing midnight. Selected weekdays constrain the rule. The calendar shows the first matching start on each date.
+- Empty TV selection means all eligible devices. Each command has a unique UUID and the database enforces one row per device, schedule and occurrence instant. Timings are generated on sync with a 25-second look-ahead. Disconnected devices skip missed starts by default, allowing a delivery grace of up to 15 seconds or the display duration if shorter. Catch-up searches back one day, capped at one interval for interval rules.
+- Finish permits an active occurrence to end after the schedule. Stop caps its deadline at the end. Interrupted displays resume their remaining duration, skip, or restart from zero when eligible again. The delivery deadline includes a two-hour interruption allowance. Higher priorities run first. Announcements above priority 10 outrank ordinary media. Immediate displays take precedence within a category. Due time and UUID break ties.
+- Pausing removes a schedule from synchronization and expires occurrences already due. Resuming enables future occurrences. Cancelling also expires queued future occurrences. The admin stop action dismisses announcements. Return to dashboard dismisses ordinary content already due while keeping prayer protection.
+- Keep one kiosk tab per device profile. Progress is checkpointed locally during playback. A crash can repeat the final fraction of a second. Counts reflect acknowledged completions per TV. A network partition prevents immediate revocation and remote commands until reconnection.

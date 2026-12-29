@@ -1,0 +1,11 @@
+*
+!admin-web/
+!index.html
+!assets/
+!css/
+!js/
+!infrastructure/
+**/node_modules
+**/dist
+**/.env*
+**/*.log

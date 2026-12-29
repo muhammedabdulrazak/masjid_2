@@ -1,0 +1,22 @@
+# Deployment and recovery
+
+## Before opening access
+
+- Use one HTTPS origin for the site, TV and API. Point PUBLIC_URL to that exact origin. The Compose web port binds only to loopback. Terminate TLS at a maintained edge proxy and forward WebSocket upgrades. If behind a proxy, configure Nginx real-IP handling for only its trusted address. Verify the application sees distinct client addresses before enabling public sign-in. Do not publish Uvicorn, Redis or PostgreSQL.
+- The Compose database initializes a local database owner for development. For a production PostgreSQL service provision separate migration and application roles. Give the application only connect, schema usage and required table operations. Override DATABASE_URL per service with managed secrets. Rotate the example environment values before use and restrict access to .env, local.env, database dumps, the media store and deployment logs.
+- Configure SMTP_HOST, SMTP_PORT, SMTP_FROM and the relay credentials for STARTTLS. The public recovery response is intentionally generic. Without SMTP, a permitted manager can issue a single-use link from People and deliver it privately. The platform owner depends on mail delivery for self-service recovery. Test it before launch.
+- Empty S3_BUCKET uses the private /srv/media volume. For object storage use a private bucket, S3_ENDPOINT if required, region and scoped credentials in the service environment. The service mediates every read. Object keys consist of the Masjid and content UUIDs. Existing files must be copied with their original keys when changing storage. Test upload, download, disable, duplicate and delete with two separate tenants.
+- Set up Redis for multi-worker rate limiting and post-commit display wake-ups. Application data remains in PostgreSQL. Connection counts, pool size, log retention, storage capacity and load limits depend on installation size. Monitor /api/health, failed authentication, reports older than 35 seconds and failed commands. Bound the lifetime of old sessions, expired previews, audit logs, captures and historical command data according to local retention requirements. Run retention jobs under an operations account after backup. Preserve unexpired occurrence records.
+- Run migrations on staging first. Bring up the web tier after migrations and API health checks. Verify the Nginx configuration with `docker compose exec web nginx -t`. Check installation from phones and the target TV, including power cycles, time synchronization, browser audio permission, fonts, poster cropping and disconnection. Review the site’s use of third-party fonts and weather. Managed mode uses the configured coordinates and leaves GPS detection off.
+- The generated Windows package is unsigned until a release certificate is supplied. Sign and test the installer with your organization's release process. Use a dedicated kiosk OS account and browser profile. Keep its device cookie isolated from staff login sessions.
+
+## Recovery drill
+
+1. Quiesce configuration and upload writes. Back up PostgreSQL with pg_dump in custom format and take a corresponding copy or snapshot of media. Preserve deployment secrets separately in a protected store. Do not use a live filesystem copy of PostgreSQL as a logical dump.
+2. Test restoring to a separate database and storage namespace. Use pg_restore against the empty database. Restore the media under identical object keys. Apply pending migrations and check the schema and health endpoint.
+3. Check two independent tenants, a year's approved timetable including leap day where applicable, one attachment, heartbeat, device command and recovery email. Keep test terminals isolated from real TV sessions.
+4. After a suspected credential compromise revoke affected devices and user sessions, rotate credentials and require fresh pairing where indicated. Rotating SECRET_KEY also invalidates keyed device digests and existing browser sessions. Coordinate the re-pairing window.
+
+## Operational limits
+
+The scheduler materializes a short look-ahead when devices synchronize. There is no external queue or full offline deployment. Outages can delay controls, and heartbeat data is an application report. Choose explicit catch-up behaviour for time-sensitive notices. Configure site-specific monitoring, external mail delivery, backup and retention automation before production. Review representative times with a qualified local administrator. Neither calculated times nor example data carry local approval.

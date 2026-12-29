@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "enum": [
+        "NORMAL",
+        "ADHAN",
+        "IQAMAH",
+        "SAF",
+        "SCREENSAVER",
+        "DHIKR",
+        "POSTER",
+        "ANNOUNCEMENT",
+        "QR"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "content_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Id"
+    },
+    "slide": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Slide"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "orientation": {
+      "enum": [
+        "portrait",
+        "landscape"
+      ],
+      "title": "Orientation",
+      "type": "string"
+    },
+    "synced": {
+      "format": "date-time",
+      "title": "Synced",
+      "type": "string"
+    },
+    "app": {
+      "maxLength": 140,
+      "minLength": 1,
+      "title": "App",
+      "type": "string"
+    },
+    "screenshot": {
+      "default": false,
+      "title": "Screenshot",
+      "type": "boolean"
+    },
+    "language": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Language",
+      "type": "string"
+    },
+    "theme": {
+      "enum": [
+        "navy",
+        "slate",
+        "emerald",
+        "crimson",
+        "heritage",
+        "mihrab"
+      ],
+      "title": "Theme",
+      "type": "string"
+    }
+  },
+  "required": [
+    "state",
+    "version",
+    "timestamp",
+    "orientation",
+    "synced",
+    "app",
+    "theme"
+  ],
+  "title": "Report",
+  "type": "object"
+}

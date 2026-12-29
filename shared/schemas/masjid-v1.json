@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Iqamat": {
+      "additionalProperties": false,
+      "properties": {
+        "prayer": {
+          "enum": [
+            "fajr",
+            "dhuhr",
+            "asr",
+            "maghrib",
+            "isha",
+            "jumuah"
+          ],
+          "title": "Prayer",
+          "type": "string"
+        },
+        "kind": {
+          "default": "default",
+          "enum": [
+            "default",
+            "weekday",
+            "season",
+            "ramadan",
+            "date",
+            "temporary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "weekdays": {
+          "default": [],
+          "items": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Weekdays",
+          "type": "array"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "fixed": {
+          "anyOf": [
+            {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fixed"
+        },
+        "minutes": {
+          "anyOf": [
+            {
+              "maximum": 240,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minutes"
+        }
+      },
+      "required": [
+        "prayer"
+      ],
+      "title": "Iqamat",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "maxLength": 140,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "arabic": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Arabic",
+      "type": "string"
+    },
+    "english": {
+      "default": "",
+      "maxLength": 300,
+      "title": "English",
+      "type": "string"
+    },
+    "malayalam": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Malayalam",
+      "type": "string"
+    },
+    "address": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Address",
+      "type": "string"
+    },
+    "country": {
+      "default": "India",
+      "maxLength": 300,
+      "title": "Country",
+      "type": "string"
+    },
+    "state": {
+      "default": "Kerala",
+      "maxLength": 300,
+      "title": "State",
+      "type": "string"
+    },
+    "district": {
+      "default": "",
+      "maxLength": 300,
+      "title": "District",
+      "type": "string"
+    },
+    "city": {
+      "maxLength": 140,
+      "minLength": 1,
+      "title": "City",
+      "type": "string"
+    },
+    "contact": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Contact",
+      "type": "string"
+    },
+    "logo": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Logo"
+    },
+    "latitude": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Latitude",
+      "type": "number"
+    },
+    "longitude": {
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Longitude",
+      "type": "number"
+    },
+    "timezone": {
+      "default": "Asia/Kolkata",
+      "maxLength": 140,
+      "minLength": 1,
+      "title": "Timezone",
+      "type": "string"
+    },
+    "method": {
+      "default": "KERALA_MWL",
+      "enum": [
+        "KERALA_MWL",
+        "KERALA_STD",
+        "ISNA",
+        "KARACHI",
+        "UMM_AL_QURA"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "asrSchool": {
+      "default": "SHAFII",
+      "enum": [
+        "SHAFII",
+        "HANAFI"
+      ],
+      "title": "Asrschool",
+      "type": "string"
+    },
+    "fajrAngle": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fajrangle"
+    },
+    "ishaAngle": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ishaangle"
+    },
+    "ishaMinutes": {
+      "anyOf": [
+        {
+          "maximum": 240,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ishaminutes"
+    },
+    "highLatitude": {
+      "default": "angle",
+      "enum": [
+        "middle",
+        "seventh",
+        "angle"
+      ],
+      "title": "Highlatitude",
+      "type": "string"
+    },
+    "adjustments": {
+      "additionalProperties": {
+        "maximum": 120,
+        "minimum": -120,
+        "type": "integer"
+      },
+      "default": {},
+      "propertyNames": {
+        "enum": [
+          "fajr",
+          "sunrise",
+          "dhuhr",
+          "asr",
+          "maghrib",
+          "isha",
+          "jumuah",
+          "ishraq"
+        ]
+      },
+      "title": "Adjustments",
+      "type": "object"
+    },
+    "jumuahTime": {
+      "default": "12:45",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "title": "Jumuahtime",
+      "type": "string"
+    },
+    "iqamat": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Iqamat"
+      },
+      "maxItems": 300,
+      "title": "Iqamat",
+      "type": "array"
+    },
+    "language": {
+      "default": "alternate",
+      "enum": [
+        "alternate",
+        "ar-en",
+        "ml"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "theme": {
+      "default": "navy",
+      "enum": [
+        "navy",
+        "slate",
+        "emerald",
+        "crimson",
+        "heritage",
+        "mihrab"
+      ],
+      "title": "Theme",
+      "type": "string"
+    },
+    "orientation": {
+      "default": "portrait",
+      "enum": [
+        "portrait",
+        "landscape"
+      ],
+      "title": "Orientation",
+      "type": "string"
+    },
+    "hijriOffset": {
+      "default": 0,
+      "maximum": 2,
+      "minimum": -2,
+      "title": "Hijrioffset",
+      "type": "integer"
+    },
+    "screensaverMinutes": {
+      "default": 12,
+      "maximum": 90,
+      "minimum": 1,
+      "title": "Screensaverminutes",
+      "type": "integer"
+    },
+    "adhanAlertSeconds": {
+      "default": 90,
+      "maximum": 300,
+      "minimum": 10,
+      "title": "Adhanalertseconds",
+      "type": "integer"
+    },
+    "dhikr": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Dhikr",
+      "type": "string"
+    },
+    "dhikrSeconds": {
+      "default": 120,
+      "maximum": 1800,
+      "minimum": 0,
+      "title": "Dhikrseconds",
+      "type": "integer"
+    },
+    "tickerText": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Tickertext",
+      "type": "string"
+    },
+    "ayahText": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Ayahtext",
+      "type": "string"
+    },
+    "weatherEnabled": {
+      "default": true,
+      "title": "Weatherenabled",
+      "type": "boolean"
+    },
+    "beep": {
+      "default": true,
+      "title": "Beep",
+      "type": "boolean"
+    },
+    "volume": {
+      "default": 70,
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Volume",
+      "type": "integer"
+    },
+    "scheduled": {
+      "default": true,
+      "title": "Scheduled",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "city",
+    "latitude",
+    "longitude"
+  ],
+  "title": "Config",
+  "type": "object"
+}

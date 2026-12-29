@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+def keyFile = file(System.getenv('MASJID_SIGNING') ?: new File(System.getProperty('user.home'),'.smartmasjid-tv/release.properties'))
+def signing = new Properties()
+if(keyFile.isFile()) keyFile.withInputStream { signing.load(it) }
+android {
+    namespace 'org.masjid.tv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.masjid.tv'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField "long", "BUILD_TIME", System.currentTimeMillis().toString() + "L"
+    }
+    signingConfigs {
+        if(keyFile.isFile()) {
+            release {
+                storeFile new File(keyFile.parentFile, signing.path)
+                storePassword signing.password
+                keyAlias signing.alias
+                keyPassword signing.password
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if(keyFile.isFile()) signingConfig signingConfigs.release
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = ['../../offline/dist']
+    packaging { resources.excludes += ['META-INF/INDEX.LIST','META-INF/DEPENDENCIES','META-INF/versions/9/OSGI-INF/MANIFEST.MF'] }
+}
+kotlin { jvmToolchain(17) }
+dependencies { implementation project(':core') }
+tasks.register('bundleFrontend',Exec) {
+    workingDir '../../offline'
+    inputs.files(fileTree('../../offline/src'),fileTree('../../offline/public'),file('../../offline/vite.config.js'),fileTree('../../js'),fileTree('../../css'),fileTree('../../assets'),
+        file('../../index.html'),file('../../offline/index.html'),file('../../offline/bundle.mjs'),
+        file('../../offline/package-lock.json'),fileTree('../../shared/schemas'),file('../../admin-web/src/styles.css'))
+    outputs.dir '../../offline/dist'
+    commandLine System.getProperty('os.name').startsWith('Windows') ? ['cmd','/c','npm.cmd','run','build'] : ['npm','run','build']
+}
+preBuild.dependsOn bundleFrontend

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "content_id": {
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+      "title": "Content Id",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "now",
+        "once",
+        "interval",
+        "daily",
+        "weekly",
+        "prayer"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "start": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Start"
+    },
+    "end": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "End"
+    },
+    "duration": {
+      "default": 30,
+      "maximum": 86400,
+      "minimum": 3,
+      "title": "Duration",
+      "type": "integer"
+    },
+    "interval": {
+      "anyOf": [
+        {
+          "maximum": 31536000,
+          "minimum": 3,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Interval"
+    },
+    "weekdays": {
+      "default": [],
+      "items": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "title": "Weekdays",
+      "type": "array"
+    },
+    "window_start": {
+      "anyOf": [
+        {
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Window Start"
+    },
+    "window_end": {
+      "anyOf": [
+        {
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Window End"
+    },
+    "prayer": {
+      "default": "fajr",
+      "enum": [
+        "fajr",
+        "dhuhr",
+        "asr",
+        "maghrib",
+        "isha",
+        "jumuah"
+      ],
+      "title": "Prayer",
+      "type": "string"
+    },
+    "anchor": {
+      "default": "azan",
+      "enum": [
+        "azan",
+        "iqamat",
+        "salah_end"
+      ],
+      "title": "Anchor",
+      "type": "string"
+    },
+    "offset": {
+      "default": 0,
+      "maximum": 720,
+      "minimum": -720,
+      "title": "Offset",
+      "type": "integer"
+    },
+    "priority": {
+      "default": 5,
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Priority",
+      "type": "integer"
+    },
+    "targets": {
+      "default": [],
+      "items": {
+        "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+        "type": "string"
+      },
+      "maxItems": 1000,
+      "title": "Targets",
+      "type": "array"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "missed": {
+      "default": "skip",
+      "enum": [
+        "skip",
+        "catch_up"
+      ],
+      "title": "Missed",
+      "type": "string"
+    },
+    "expiry": {
+      "default": "finish",
+      "enum": [
+        "finish",
+        "stop"
+      ],
+      "title": "Expiry",
+      "type": "string"
+    },
+    "interruption": {
+      "default": "resume",
+      "enum": [
+        "resume",
+        "skip",
+        "reschedule"
+      ],
+      "title": "Interruption",
+      "type": "string"
+    }
+  },
+  "required": [
+    "content_id",
+    "mode"
+  ],
+  "title": "Rule",
+  "type": "object"
+}
