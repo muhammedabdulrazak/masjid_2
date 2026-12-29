@@ -46,9 +46,19 @@ def verify(password, encoded):
         return False
 
 
+def client_ip(request: Request):
+    # Behind a proxy/serverless platform (e.g. Vercel) request.client may be
+    # None and the real caller is in X-Forwarded-For. Fall back safely so a
+    # missing peer never turns into a 500 on login or rate-limiting.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 def limit(request: Request, action, maximum, subject=None):
     minute = int(time.time() // 60)
-    key = f"limit:{action}:{minute}:{digest(subject or request.client.host)}"
+    key = f"limit:{action}:{minute}:{digest(subject or client_ip(request))}"
     if cache:
         n = cache.pipeline().incr(key).expire(key, 120).execute()[0]
     else:

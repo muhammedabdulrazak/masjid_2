@@ -19,6 +19,7 @@ from .security import (
     Site,
     allowed,
     audit,
+    client_ip,
     digest,
     dummy,
     find,
@@ -73,7 +74,7 @@ def login(body: s.Credentials, db: DB, request: Request, response: Response):
     if not verify(body.password, user.password if user else dummy) or not allowed(
         db, user
     ):
-        audit(db, user or "anonymous", "login.failed", ip=request.client.host)
+        audit(db, user or "anonymous", "login.failed", ip=client_ip(request))
         db.commit()
         require(False, 401, "Invalid email or password")
     audit(db, user, "login")
