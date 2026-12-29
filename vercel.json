@@ -1,24 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "web": {
-      "root": ".",
-      "framework": "vite",
-      "installCommand": "npm ci --prefix admin-web",
-      "buildCommand": "npm --prefix admin-web run build && mkdir -p site/tv && cp -r admin-web/dist site/admin && cp -r index.html assets css js site/tv/",
-      "outputDirectory": "site"
-    },
-    "backend": {
-      "root": "backend",
-      "framework": "fastapi",
-      "entrypoint": "app.main:app"
+  "buildCommand": "npm --prefix admin-web ci && npm --prefix admin-web run build && node scripts/assemble-vercel.mjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "backend/**"
     }
   },
   "redirects": [
-    { "source": "/", "destination": "/admin/", "permanent": false }
+    { "source": "/", "destination": "/admin/", "statusCode": 307 }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "backend" } },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    { "source": "/api/(.*)", "destination": "/api" }
   ]
 }
