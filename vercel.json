@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "buildCommand": "npm --prefix admin-web ci && npm --prefix admin-web run build && node scripts/assemble-vercel.mjs",
   "outputDirectory": "public",
   "functions": {
