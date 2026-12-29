@@ -15,3 +15,5 @@ media/
 .local/
 .vercel/
 /site/
+.agents/
+.claude/
