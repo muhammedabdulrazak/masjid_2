@@ -401,7 +401,7 @@ export function Settings({ data, save, go }: Props) {
         {f('screensaverMinutes', 'Salah minutes', 'number', { min: 1, max: 90 })}
         {f('beep', 'Azan beep', 'check')}
         {f('iqBeep', 'Iqamat beep', 'check')}
-        {f('beepSeconds', 'Beep seconds', 'number', { min: 1, max: 10 })}
+        {f('beepSeconds', 'Beep to cue imam (sec)', 'number', { min: 1, max: 30 })}
         {f('volume', 'Volume %', 'number', { min: 0, max: 100 })}
         {f('scheduled', 'Run schedules', 'check')}
         {f('preferPoster', 'Prefer posters over QR', 'check')}

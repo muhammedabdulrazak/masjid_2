@@ -112,6 +112,66 @@
   }
 
   /**
+   * Repeating beep cue (one short 880 Hz tone per second) for `seconds`
+   * seconds, to prompt the imam to give the azan. Mirrors the looped
+   * /tv/alert.wav used by the native bridge, but is generated here so it works
+   * in any serving context (browser standalone, file://, etc).
+   */
+  function playBeep(volume = 100, seconds = 5) {
+    try {
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx || volume === 0) return;
+      stopAudio();
+      const ctx = new AudioCtx();
+      activeAudioCtx = ctx;
+      const now = ctx.currentTime;
+      const total = Math.max(1, Math.min(30, Math.round(Number(seconds) || 5)));
+      const amp = Math.max(0.0001, (0.3 * volume) / 100);
+      for (let t = 0; t < total; t += 1) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now + t);
+        gain.gain.setValueAtTime(0.0001, now + t);
+        gain.gain.exponentialRampToValueAtTime(amp, now + t + 0.02);
+        gain.gain.setValueAtTime(amp, now + t + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.33);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + t);
+        osc.stop(now + t + 0.35);
+      }
+    } catch (e) {
+      // Autoplay or audio device unavailable
+    }
+  }
+
+  /**
+   * Azan cue: play a custom uploaded Adhan if one is set, otherwise beep for
+   * `beepSeconds` seconds to cue the imam (parity with the cloud/native TV).
+   */
+  async function playAzanCue(volume = 100, beepSeconds = 5) {
+    stopAudio();
+    if (volume === 0) return;
+    try {
+      const record = await getCustomAudio();
+      if (record && record.blob) {
+        const url = URL.createObjectURL(record.blob);
+        const audio = new Audio(url);
+        audio.volume = volume / 100;
+        activeAudioEl = audio;
+        audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play();
+        return { source: 'custom', name: record.name };
+      }
+    } catch (e) {
+      // Fall back to the beep cue if custom audio fails or autoplay is blocked
+    }
+    playBeep(volume, beepSeconds);
+    return { source: 'beep', name: 'Imam beep cue' };
+  }
+
+  /**
    * Play custom Adhan audio if configured, otherwise play chime fallback.
    */
   async function playAdhanAudio(volume = 100) {
@@ -156,6 +216,8 @@
     getCustomAudio,
     clearCustomAudio,
     playAdhanAudio,
+    playAzanCue,
+    playBeep,
     playChimeFallback,
     stopAudio
   };

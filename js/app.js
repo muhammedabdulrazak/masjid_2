@@ -550,7 +550,7 @@
       if (prevState !== 'ADHAN' || lastAudioPrayerKey !== triggerToken) {
         lastAudioPrayerKey = triggerToken;
         if (global.tvRequest && !provider.preview) global.localAlert('azan',evalRes,config);
-        else if (!provider || (config.beep && !provider.preview)) global.AudioStorage.playAdhanAudio(config.volume);
+        else if (!provider || (config.beep && !provider.preview)) global.AudioStorage.playAzanCue(config.volume, config.beepSeconds);
       }
       return;
     }
@@ -846,6 +846,7 @@
     $('cfg-jumuah-time').value = config.jumuahTime;
     $('cfg-adhan-duration').value = config.adhanAlertSeconds;
     $('cfg-screensaver-mins').value = config.screensaverMinutes;
+    $('cfg-beep-seconds').value = config.beepSeconds ?? 5;
     $('cfg-ticker-text').value = config.tickerText;
     buildOverrideRows();
   }
@@ -854,7 +855,7 @@
     const rec = await global.AudioStorage.getCustomAudio();
     $('audio-status-label').textContent = rec
       ? `Custom Audio Loaded: ${rec.name} (${Math.round(rec.size / 1024)} KB)`
-      : 'Using: Built-in Harmonic Masjid Chime';
+      : 'Using: Beep cue for the imam';
   }
 
   function populateKioskSnippets() {
@@ -1262,6 +1263,10 @@ app.on('will-quit', () => {
       config.screensaverMinutes = Math.max(1, Math.min(20, Number(e.target.value) || 12));
       saveConfig();
     });
+    $('cfg-beep-seconds').addEventListener('change', (e) => {
+      config.beepSeconds = Math.max(1, Math.min(30, Number(e.target.value) || 5));
+      saveConfig();
+    });
     $('cfg-ticker-text').addEventListener('input', (e) => {
       config.tickerText = e.target.value;
       saveConfig();
@@ -1275,7 +1280,7 @@ app.on('will-quit', () => {
       await global.AudioStorage.saveCustomAudio(file);
       await refreshAudioStatusLabel();
     });
-    $('btn-test-audio').addEventListener('click', () => global.AudioStorage.playAdhanAudio());
+    $('btn-test-audio').addEventListener('click', () => global.AudioStorage.playAzanCue(config.volume || 100, config.beepSeconds));
     $('btn-stop-audio').addEventListener('click', () => global.AudioStorage.stopAudio());
     $('btn-clear-audio').addEventListener('click', async () => {
       global.AudioStorage.stopAudio();
