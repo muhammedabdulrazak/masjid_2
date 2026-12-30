@@ -72,6 +72,7 @@ function ScheduleForm({
       await act(
         () => request(p + '/schedules', 'POST', rule),
         'Queued. Check device history for acknowledgement.',
+        'Sending to TV…',
       )
     )
       close();
@@ -282,7 +283,13 @@ export function Library({ kind }: { kind: string }) {
                 /* keep original if the browser can't compress */
               }
             }
-            if (await act(() => request(url, 'POST', f), 'Added to library')) {
+            if (
+              await act(
+                () => request(url, 'POST', f),
+                'Added to library',
+                'Uploading…',
+              )
+            ) {
               form.reset();
               preview('');
             }

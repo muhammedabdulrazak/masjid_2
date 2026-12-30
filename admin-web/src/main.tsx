@@ -40,6 +40,9 @@ import {
   Moon,
   CloudSun,
   Activity,
+  Loader2,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   queries,
@@ -596,6 +599,8 @@ function Workspace({ user }: { user: User }) {
   const [selected, choose] = useState(''),
     [open, menuOpen] = useState(false),
     [notice, setNotice] = useState(''),
+    [noticeKind, setNoticeKind] = useState<'ok' | 'err'>('ok'),
+    [busy, setBusy] = useState(''),
     [working, setWorking] = useState(false);
   const timer = useRef<number>(0);
   const result = useData('/masjids', 30000),
@@ -620,8 +625,9 @@ function Workspace({ user }: { user: User }) {
       ? path
       : entries.find((x) => x[0] === path)?.[0] ||
         (owner ? 'platform' : 'home');
-  function notify(msg: string) {
+  function notify(msg: string, kind: 'ok' | 'err' = 'ok') {
     clearTimeout(timer.current);
+    setNoticeKind(kind);
     setNotice(msg);
     timer.current = window.setTimeout(() => setNotice(''), 6000);
   }
@@ -633,11 +639,16 @@ function Workspace({ user }: { user: User }) {
     () =>
       queries.getQueryCache().subscribe((e) => {
         if (e.type === 'updated' && e.action.type === 'error')
-          notify(e.action.error.message);
+          notify(e.action.error.message, 'err');
       }),
     [],
   );
-  async function act(fn: () => Promise<any>, message = 'Saved') {
+  async function act(
+    fn: () => Promise<any>,
+    message = 'Saved',
+    label = 'Saving…',
+  ) {
+    setBusy(label);
     setWorking(true);
     try {
       const r = await fn();
@@ -645,10 +656,11 @@ function Workspace({ user }: { user: User }) {
       if (message) notify(message);
       return r ?? true;
     } catch (e) {
-      notify((e as Error).message);
+      notify((e as Error).message, 'err');
       return null;
     } finally {
       setWorking(false);
+      setBusy('');
     }
   }
   if (result.isLoading) return <p className="loading">Opening waqdh…</p>;
@@ -771,14 +783,10 @@ function Workspace({ user }: { user: User }) {
               <Menu />
             </button>
             <h1>{title}</h1>
-            {working ? (
-              <span role="status">Saving…</span>
-            ) : (
-              site && (
-                <Link className="topsite" to="/home">
-                  {site.config.name}
-                </Link>
-              )
+            {site && (
+              <Link className="topsite" to="/home">
+                {site.config.name}
+              </Link>
             )}
           </header>
           <div className="body stack" key={page + site?.id}>
@@ -800,10 +808,26 @@ function Workspace({ user }: { user: User }) {
           </button>
         </nav>
         {notice && (
-          <button role="status" className="toast" onClick={() => setNotice('')}>
-            {notice}
-            <X />
-          </button>
+          <div className="notice-layer" aria-live="assertive">
+            <button
+              role="status"
+              className={'toast ' + noticeKind}
+              onClick={() => setNotice('')}
+            >
+              {noticeKind === 'err' ? <AlertTriangle /> : <CheckCircle2 />}
+              <span>{notice}</span>
+              <X className="toast-close" />
+            </button>
+          </div>
+        )}
+        {working && (
+          <div className="busy-overlay" role="alert" aria-live="assertive">
+            <div className="busy-card">
+              <Loader2 className="busy-spin" />
+              <strong>{busy || 'Working…'}</strong>
+              <span>Please wait</span>
+            </div>
+          </div>
         )}
       </div>
     </Context.Provider>

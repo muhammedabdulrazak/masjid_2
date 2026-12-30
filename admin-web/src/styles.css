@@ -657,21 +657,103 @@ td button {
 .landscape + section {
   grid-column: 1/-1;
 }
-.toast {
+.notice-layer {
   position: fixed;
-  bottom: 26px;
-  right: 24px;
-  max-width: min(460px, 90%);
-  padding: 16px 20px;
+  inset: 0 0 auto 0;
+  top: 24px;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  z-index: 60;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, 94vw);
+  padding: 18px 22px;
+  border-radius: 16px;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.35;
   background: #153c34;
   color: white;
-  box-shadow: 0 10px 40px #153c3426;
-  z-index: 20;
+  box-shadow: 0 18px 50px #0b241d4d;
   text-align: left;
   overflow-wrap: anywhere;
+  animation: toast-in 0.22s ease;
+}
+.toast.ok {
+  background: #15803d;
+}
+.toast.err {
+  background: #b91c1c;
+}
+.toast svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.toast .toast-close {
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
+  margin-left: 4px;
 }
 .toast:hover {
-  background: #245548;
+  filter: brightness(1.08);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+.busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #06121094;
+  backdrop-filter: blur(3px);
+  animation: toast-in 0.18s ease;
+}
+.busy-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 260px;
+  padding: 40px 54px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 90px #00000040;
+  text-align: center;
+}
+.busy-card strong {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #0f2d27;
+  letter-spacing: -0.01em;
+}
+.busy-card span {
+  font-size: 0.95rem;
+  color: #6b7a76;
+}
+.busy-spin {
+  width: 56px;
+  height: 56px;
+  color: #15803d;
+  animation: busy-spin 0.9s linear infinite;
+}
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 #edit {
   scroll-margin-top: 92px;
@@ -759,10 +841,6 @@ td button {
   }
   .body {
     padding-bottom: 110px;
-  }
-  .toast {
-    bottom: 92px;
-    right: 5%;
   }
   .topsite {
     font-size: 0.8rem;

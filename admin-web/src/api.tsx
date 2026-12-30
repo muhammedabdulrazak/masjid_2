@@ -132,7 +132,11 @@ export const Context = createContext<{
   user: User;
   site: Site;
   p: string;
-  act: (fn: () => Promise<any>, message?: string) => Promise<any>;
+  act: (
+    fn: () => Promise<any>,
+    message?: string,
+    label?: string,
+  ) => Promise<any>;
   choose: (id: string) => void;
   owner: boolean;
   editor: boolean;
