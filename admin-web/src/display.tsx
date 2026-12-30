@@ -189,6 +189,36 @@ function ScheduleForm({
     </form>
   );
 }
+// Downscale and re-encode a large poster in the browser before upload, so it
+// stays well under the server/platform request limits and uploads quickly.
+// Transparent areas are flattened onto white (posters are opaque anyway).
+async function compressImage(
+  file: File,
+  maxDim = 2000,
+  quality = 0.85,
+): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('no canvas');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+  return await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('compress failed'))),
+      'image/jpeg',
+      quality,
+    ),
+  );
+}
+
 export function Library({ kind }: { kind: string }) {
   const { p, act, editor } = useApp();
   const url = p + '/content',
@@ -227,6 +257,24 @@ export function Library({ kind }: { kind: string }) {
             e.preventDefault();
             const form = e.currentTarget,
               f = new FormData(form);
+            const file = f.get('file');
+            if (
+              file instanceof File &&
+              file.size > 0 &&
+              /^image\//.test(file.type)
+            ) {
+              try {
+                const small = await compressImage(file);
+                if (small.size < file.size)
+                  f.set(
+                    'file',
+                    small,
+                    file.name.replace(/\.[^.]+$/, '') + '.jpg',
+                  );
+              } catch {
+                /* keep original if the browser can't compress */
+              }
+            }
             if (await act(() => request(url, 'POST', f), 'Added to library')) {
               form.reset();
               preview('');
@@ -243,7 +291,7 @@ export function Library({ kind }: { kind: string }) {
             {kind !== 'announcement' && (
               <>
                 <Field
-                  label="JPEG, PNG or WebP · up to 10 MiB"
+                  label="JPEG, PNG or WebP · large images are compressed automatically"
                   name="file"
                   type="file"
                   required

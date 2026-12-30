@@ -117,6 +117,9 @@ class Content(TenantRecord):
     fit: Mapped[str]
     enabled: Mapped[bool]
     image: Mapped[dict | None] = col(JSON)
+    # Image bytes, used only when the host has no writable disk and no S3
+    # bucket (e.g. serverless). Deferred so listing the library never loads it.
+    blob: Mapped[bytes | None] = col(LargeBinary, nullable=True, deferred=True)
 
 
 class Device(TenantRecord):

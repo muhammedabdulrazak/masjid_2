@@ -21,27 +21,51 @@ def s3():
     return boto3.client("s3", endpoint_url=settings.s3_endpoint or None)
 
 
-def put(key, data, mime):
+def _key(item):
+    return item.tenant + "/" + item.id
+
+
+def put(item, data):
+    """Store an item's image bytes and record where they went in item.image["store"].
+
+    Order of preference: S3 bucket, writable local disk, then the database
+    itself (item.blob) as a last resort for read-only/serverless hosts.
+    """
+    mime = item.image["mime"]
     if settings.s3_bucket:
-        s3().put_object(Bucket=settings.s3_bucket, Key=key, Body=data, ContentType=mime)
-    else:
-        path = Path(settings.media_root) / key
+        s3().put_object(
+            Bucket=settings.s3_bucket, Key=_key(item), Body=data, ContentType=mime
+        )
+        item.image = {**item.image, "store": "s3"}
+        return
+    try:
+        path = Path(settings.media_root) / _key(item)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as f:
+        with path.open("wb") as f:
             f.write(data)
+        item.image = {**item.image, "store": "disk"}
+    except OSError:
+        item.blob = data
+        item.image = {**item.image, "store": "db"}
 
 
-def read(key):
-    if settings.s3_bucket:
-        return s3().get_object(Bucket=settings.s3_bucket, Key=key)["Body"].read()
-    return (Path(settings.media_root) / key).read_bytes()
+def read(item):
+    store = (item.image or {}).get("store")
+    if store == "db":
+        return item.blob
+    if store == "s3" or (store is None and settings.s3_bucket):
+        return s3().get_object(Bucket=settings.s3_bucket, Key=_key(item))["Body"].read()
+    return (Path(settings.media_root) / _key(item)).read_bytes()
 
 
-def remove(key):
-    if settings.s3_bucket:
-        s3().delete_object(Bucket=settings.s3_bucket, Key=key)
-    else:
-        (Path(settings.media_root) / key).unlink(missing_ok=True)
+def remove(item):
+    store = (item.image or {}).get("store")
+    if store == "db":
+        return  # the bytes live in this row and go when it is deleted
+    if store == "s3" or (store is None and settings.s3_bucket):
+        s3().delete_object(Bucket=settings.s3_bucket, Key=_key(item))
+        return
+    (Path(settings.media_root) / _key(item)).unlink(missing_ok=True)
 
 
 def clean(file, screenshot=False):
@@ -83,7 +107,7 @@ def can_edit(user, kind):
 
 def image_response(item):
     require(item.image, 404, "No image")
-    return Response(read(item.tenant + "/" + item.id), media_type=item.image["mime"])
+    return Response(read(item), media_type=item.image["mime"])
 
 
 @router.get("")
@@ -124,7 +148,7 @@ def create(
     if kind != "announcement":
         require(file, 422, "Image required")
         data, item.image = clean(file)
-        put(m.id + "/" + item.id, data, item.image["mime"])
+        put(item, data)
     db.add(item)
     save(db, user, m, "content.created", content=item.id)
     return describe(item)
@@ -152,11 +176,11 @@ def duplicate(key: ID, db: DB, m: Site, user: Actor):
         title=item.title[:133] + " (copy)",
         description=item.description,
         fit=item.fit,
-        image=item.image,
+        image=dict(item.image) if item.image else None,
         enabled=item.enabled,
     )
     if item.image:
-        put(m.id + "/" + new.id, read(m.id + "/" + key), item.image["mime"])
+        put(new, read(item))
     db.add(new)
     return save(db, user, m, "content.duplicated", content=new.id)
 
@@ -192,5 +216,5 @@ def delete(key: ID, db: DB, m: Site, user: Actor):
     db.delete(item)
     save(db, user, m, "content.deleted", content=key)
     if item.image:
-        remove(m.id + "/" + key)
+        remove(item)
     return {"ok": True}
