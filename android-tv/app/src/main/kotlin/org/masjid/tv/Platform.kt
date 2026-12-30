@@ -76,7 +76,8 @@ fun cleanImage(bytes:ByteArray,quality:Int):ByteArray {
 }
 class BootReceiver:BroadcastReceiver() {
     override fun onReceive(context:Context,intent:Intent) {
-        if(intent.action==Intent.ACTION_BOOT_COMPLETED)
+        if(intent.action in setOf(Intent.ACTION_BOOT_COMPLETED,
+                "android.intent.action.QUICKBOOT_POWERON","com.htc.intent.action.QUICKBOOT_POWERON"))
             runCatching { context.startActivity(Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 }
