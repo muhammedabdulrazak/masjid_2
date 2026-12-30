@@ -59,6 +59,10 @@ class Change(Body):
     password: Password
 
 
+class SetPassword(Body):
+    password: Password | None = None
+
+
 class Reset(Body):
     token: Name
     password: Password

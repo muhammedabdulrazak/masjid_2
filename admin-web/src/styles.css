@@ -933,3 +933,40 @@ td button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Super-admin: all masjid logins */
+.login-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.login-row:first-of-type {
+  border-top: 0;
+}
+.login-row form.row {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.login-row form.row input {
+  min-width: 11rem;
+}
+.password-reveal {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  background: rgba(6, 78, 67, 0.08);
+  border: 1px solid rgba(6, 78, 67, 0.25);
+}
+.password-reveal code {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: all;
+}

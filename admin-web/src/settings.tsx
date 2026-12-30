@@ -514,6 +514,101 @@ export function Staff() {
   );
 }
 
+export function Logins() {
+  const { act } = useApp();
+  const groups = (useData('/platform/logins', 15000).data || []) as Data[];
+  const [shown, setShown] = useState<Record<string, string>>({});
+  const hide = (id: string) =>
+    setShown((s) => {
+      const n = { ...s };
+      delete n[id];
+      return n;
+    });
+  async function setPassword(mid: string, uid: string, password?: string) {
+    const r = await act(
+      () =>
+        request(
+          '/m/' + mid + '/users/' + uid + '/password',
+          'POST',
+          password ? { password } : {},
+        ),
+      'Password set',
+    );
+    if (r?.password) setShown((s) => ({ ...s, [uid]: r.password }));
+  }
+  return (
+    <>
+      <section>
+        <h2>All masjid logins</h2>
+        <p className="hint">
+          Every masjid and its usernames. Existing passwords cannot be shown —
+          they are stored one-way hashed, so there is no readable value to
+          display. Use <b>Set</b> (type one) or <b>Generate</b> to assign a new
+          password; it is revealed once here so you can copy and share it with
+          that masjid.
+        </p>
+      </section>
+      {!groups.length && <p className="hint">No masjids yet.</p>}
+      {groups.map((g) => (
+        <section key={g.id}>
+          <h2>
+            {g.name || 'Untitled masjid'}
+            {g.active ? '' : ' · inactive'}
+          </h2>
+          {!g.users.length && <p className="hint">No user accounts.</p>}
+          {g.users.map((u: Data) => (
+            <div className="login-row" key={u.id}>
+              <div className="grow">
+                <b>{u.email}</b>
+                <small>
+                  {u.role} · {u.active ? 'Active' : 'Inactive'}
+                </small>
+              </div>
+              <form
+                className="row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const input = (e.currentTarget.elements.namedItem(
+                    'pw',
+                  ) as HTMLInputElement) || { value: '' };
+                  setPassword(g.id, u.id, input.value || undefined);
+                }}
+              >
+                <input
+                  name="pw"
+                  type="text"
+                  placeholder="New password (12+)"
+                  minLength={12}
+                  autoComplete="off"
+                />
+                <button className="primary">Set</button>
+                <button type="button" onClick={() => setPassword(g.id, u.id)}>
+                  Generate
+                </button>
+              </form>
+              {shown[u.id] && (
+                <div className="password-reveal">
+                  <span>New password for {u.email}:</span>
+                  <code>{shown[u.id]}</code>
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard?.writeText(shown[u.id])}
+                  >
+                    Copy
+                  </button>
+                  <button type="button" onClick={() => hide(u.id)}>
+                    Hide
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
+
 export function Iqamat() {
   const { p, site, act } = useApp();
   const [kind, set] = useState('default'),

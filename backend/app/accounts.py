@@ -302,6 +302,40 @@ def staff_reset(key: s.ID, db: DB, user: Manager, m: Site):
     return {"link": link}
 
 
+@router.post("/m/{mid}/users/{key}/password")
+def staff_set_password(
+    key: s.ID, body: s.SetPassword, db: DB, user: Owner, m: Site
+):
+    # Super-admin assigns a known password and sees it once (to hand to the
+    # masjid). Passwords are never stored in readable form, so an existing one
+    # can never be shown — only replaced here.
+    u = find(db, User, m, key)
+    pw = body.password or secrets.token_urlsafe(10)
+    u.password = hasher.hash(pw)
+    revoke(db, u)
+    audit(db, user, "staff.password_set", m.id, account=key)
+    db.commit()
+    return {"password": pw}
+
+
+@router.get("/platform/logins")
+def logins(db: DB, user: Owner):
+    out = []
+    for m in db.scalars(select(Masjid).order_by(Masjid.created)):
+        users = db.scalars(
+            select(User).where(User.tenant == m.id).order_by(User.role, User.email)
+        )
+        out.append(
+            {
+                "id": m.id,
+                "name": m.config.get("name"),
+                "active": m.active,
+                "users": [describe(u) for u in users],
+            }
+        )
+    return out
+
+
 @router.get("/m/{mid}/activity")
 def activity(db: DB, user: Manager, m: Site, offset: int = 0):
     return [

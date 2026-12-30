@@ -29,6 +29,7 @@ import {
   X,
   Building2,
   KeyRound,
+  ShieldCheck,
   ArrowRight,
   Plus,
   ChevronRight,
@@ -59,13 +60,14 @@ import {
   type Site,
   type Data,
 } from './api';
-import { Settings, Staff, Iqamat, Timetable } from './settings';
+import { Settings, Staff, Logins, Iqamat, Timetable } from './settings';
 import { Library, Calendar, Devices, Preview } from './display';
 import '@fontsource-variable/manrope';
 import './styles.css';
 
 const menu = [
   ['platform', 'Platform', Building2],
+  ['logins', 'All logins', ShieldCheck],
   ['home', 'Dashboard', LayoutDashboard],
   ['preview', 'Live TV preview', Tv],
   ['prayers', 'Prayer times', CalendarDays],
@@ -576,7 +578,7 @@ function Workspace({ user }: { user: User }) {
   const site = sites.find((m) => m.id === selected) || sites[0];
   const entries = menu.filter(
     ([key]) =>
-      (key !== 'platform' || owner) &&
+      ((key !== 'platform' && key !== 'logins') || owner) &&
       (!editor ||
         [
           'home',
@@ -586,7 +588,7 @@ function Workspace({ user }: { user: User }) {
           'devices',
           'password',
         ].includes(key)) &&
-      (site || ['platform', 'password'].includes(key)),
+      (site || ['platform', 'logins', 'password'].includes(key)),
   );
   const page =
     path === 'register' && owner
@@ -631,6 +633,7 @@ function Workspace({ user }: { user: User }) {
       : entries.find((x) => x[0] === page)?.[1];
   function render() {
     if (page === 'platform') return <Platform sites={sites} />;
+    if (page === 'logins') return <Logins />;
     if (page === 'register') return <Settings create />;
     if (page === 'password') return <Auth change />;
     if (!site)
