@@ -124,10 +124,32 @@ def purge_shown(db, m):
         if not r.get("purge") or r["mode"] not in ("now", "once"):
             continue
         start, _ = bounds(s)
-        # Commands for a one-time display stay live for ~2h (duration + grace +
-        # 7200s). Purge only comfortably after that so we never delete a poster
-        # while a TV could still be about to show it.
-        if at < start + (r["duration"] + 7800) * SECOND:
+        # Don't even consider purging until the display window itself has passed.
+        if at < start + (r["duration"] + 30) * SECOND:
+            continue
+        # Fast path: a TV actually picked up the command and none are still open
+        # (every device that polled has finished showing it, or its command
+        # expired). Delete right away in that case — usually within one poll
+        # cycle of the display ending.
+        total = db.scalar(
+            select(func.count())
+            .select_from(Command)
+            .where(Command.tenant == m.id, Command.schedule_id == s.id)
+        )
+        open_cmds = db.scalar(
+            select(func.count())
+            .select_from(Command)
+            .where(
+                Command.tenant == m.id,
+                Command.schedule_id == s.id,
+                Command.status.in_(OPEN),
+            )
+        )
+        shown = bool(total) and not open_cmds
+        # Fallback: if no command was ever created (e.g. every TV was offline for
+        # the whole slot), still clean up after the command's full ~2h live
+        # window (duration + grace + 7200) so posters never pile up.
+        if not shown and at < start + (r["duration"] + 7800) * SECOND:
             continue
         cid = s.content_id
         item = db.get(Content, cid)

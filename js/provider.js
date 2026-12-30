@@ -572,7 +572,16 @@
           clearTimeout(timer);
           await sync();
           clearTimeout(timer);
-          timer = setTimeout(periodic, snapshot?.scheduling ? 2000 : 30000);
+          // Poll quickly while a poster/QR is actually on screen so a deleted
+          // or finished item clears within seconds; fall back to a slow idle
+          // poll otherwise to spare the serverless backend.
+          const displaying = commands.some(
+            (c) => c.action === 'display' && !c.done,
+          );
+          timer = setTimeout(
+            periodic,
+            snapshot?.scheduling ? 2000 : displaying ? 6000 : 30000,
+          );
         };
         global.refreshMasjid = periodic;
         timer = setTimeout(periodic, 2000);

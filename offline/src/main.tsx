@@ -351,7 +351,7 @@ function App() {
   return (
     <main className="local stack">
       <div className="bar">
-        <img src="/mark.svg" alt="" />
+        <img src="/mark.png" alt="" />
         <strong>
           Smart Masjid<small>Local administration</small>
         </strong>

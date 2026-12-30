@@ -7,7 +7,7 @@ fs.mkdirSync(root + 'js', { recursive: true });
 copy('../assets', root + 'assets');
 copy('../css', root + 'css');
 copy('../shared/schemas', 'dist/schemas');
-copy('../admin-web/public/mark.svg', 'dist/mark.svg');
+copy('../admin-web/public/mark.png', 'dist/mark.png');
 const neutral = (s) =>
   s
     .replaceAll('MASJID AHLUL ISLAM', 'Smart Masjid')
