@@ -58,6 +58,21 @@
   grid-template-rows: auto auto auto 1fr auto;
   gap: 1vh 0;
 }
+/* Landscape artwork themes: a portrait background would be hard-cropped when
+   stretched across a 16:9 screen, chopping the dome. Instead let the full-screen
+   blurred ambient artwork (kiosk-stage::before) fill the whole screen and float
+   the dashboard on a readable translucent scrim — the image shows in landscape
+   with no stretching or quality loss. */
+.managed .kiosk-stage.wide[data-theme="heritage"] .dashboard-root,
+.managed .kiosk-stage.wide[data-theme="mihrab"] .dashboard-root,
+.managed .kiosk-stage.wide[data-theme="crimson"] .dashboard-root,
+.managed .kiosk-stage.wide[data-theme="emerald"] .dashboard-root {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 16, 0.3) 0%,
+    rgba(4, 8, 14, 0.48) 100%
+  );
+}
 .wide .top-header {
   grid-area: 1/1/2/2;
   padding-inline: 1.6cqw;

@@ -140,6 +140,42 @@
     url("../assets/theme-emerald-bg.jpg") center center / cover no-repeat;
 }
 
+/* Landscape ambient backdrop: on wide screens the dashboard is a centred
+   9:16 portrait column, so fill the surrounding area with the same themed
+   image, blurred and dimmed, for a premium full-screen look without stretching
+   (cover keeps the aspect ratio; the blur hides the heavier crop). The sharp
+   dashboard column sits on top. Portrait screens are unaffected because the
+   dashboard column covers the whole stage there. */
+.kiosk-stage[data-theme="heritage"]::before,
+.kiosk-stage[data-theme="mihrab"]::before,
+.kiosk-stage[data-theme="crimson"]::before,
+.kiosk-stage[data-theme="emerald"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center 65%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(30px) brightness(0.95) saturate(1.1);
+  transform: scale(1.14);
+}
+.kiosk-stage[data-theme="heritage"]::before {
+  background-image: url("../assets/theme-heritage-bg.jpg");
+}
+.kiosk-stage[data-theme="mihrab"]::before {
+  background-image: url("../assets/theme-mihrab-bg.jpg");
+}
+.kiosk-stage[data-theme="crimson"]::before {
+  background-image: url("../assets/theme-crimson-bg.jpg");
+}
+.kiosk-stage[data-theme="emerald"]::before {
+  background-image: url("../assets/theme-emerald-bg.jpg");
+}
+.kiosk-stage[data-theme] .dashboard-root {
+  z-index: 1;
+}
+
 .kiosk-stage:not([data-theme]) .bg-pattern,
 .kiosk-stage:not([data-theme]) .bg-masjid-silhouette,
 .kiosk-stage[data-theme="crimson"] .bg-pattern,

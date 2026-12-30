@@ -193,7 +193,7 @@ class MainActivity:Activity() {
                         when(method) {
                             "hotspot" -> { main.post { hotspot() };J() }
                             "back" -> { main.post { hidePanel() };J() }
-                            "backup" -> { main.post { pick(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").putExtra(Intent.EXTRA_TITLE,"smart-masjid.zip"),11) };J() }
+                            "backup" -> { main.post { pick(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/zip").putExtra(Intent.EXTRA_TITLE,"waqdh.zip"),11) };J() }
                             "restore" -> { restorePin=b.getString("pin");main.post { pick(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"),12) };J() }
                             "upload" -> {
                                 val bytes=Base64.getDecoder().decode(b.remove("file") as String)
@@ -256,7 +256,7 @@ class MainActivity:Activity() {
         actions["Android date and time"]={ runCatching { startActivity(Intent(Settings.ACTION_DATE_SETTINGS)) };Unit }
         actions["Clock is correct · resume alerts"]={ authorize { warning=false;validateTime();display.reload() } }
         actions["Close app"]={ finish() }
-        AlertDialog.Builder(this).setTitle("Smart Masjid  "+BuildConfig.VERSION_NAME)
+        AlertDialog.Builder(this).setTitle("waqdh  "+BuildConfig.VERSION_NAME)
             .setItems(actions.keys.toTypedArray()) { _,i -> actions.values.elementAt(i)() }.show()
     }
     private fun screenshot():ByteArray {
