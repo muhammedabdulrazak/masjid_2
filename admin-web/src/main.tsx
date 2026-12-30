@@ -85,8 +85,8 @@ const menu = [
 function Brand() {
   return (
     <div className="brand">
-      <img src="/admin/mark.svg" alt="" />
-      Smart Masjid · Cloud
+      <img src="/admin/mark.png" alt="" />
+      waqdh · Cloud
     </div>
   );
 }
@@ -624,7 +624,7 @@ function Workspace({ user }: { user: User }) {
       setWorking(false);
     }
   }
-  if (result.isLoading) return <p className="loading">Opening Smart Masjid…</p>;
+  if (result.isLoading) return <p className="loading">Opening waqdh…</p>;
   const title =
     page === 'register'
       ? 'Register Masjid'

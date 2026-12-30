@@ -1,9 +1,9 @@
-const name = 'masjid-shell-v1';
+const name = 'masjid-shell-v2';
 self.addEventListener('install', (event) =>
   event.waitUntil(
     caches
       .open(name)
-      .then((c) => c.addAll(['/admin/mark.svg', '/admin/offline.html'])),
+      .then((c) => c.addAll(['/admin/mark.png', '/admin/offline.html'])),
   ),
 );
 self.addEventListener('activate', (event) =>
