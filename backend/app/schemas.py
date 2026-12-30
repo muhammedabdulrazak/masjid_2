@@ -149,6 +149,7 @@ class Config(Body):
     ayahText: Brief = ""
     weatherEnabled: bool = True
     beep: bool = True
+    beepSeconds: int = Field(5, ge=1, le=30)
     volume: int = Field(70, ge=0, le=100)
     scheduled: bool = True
 

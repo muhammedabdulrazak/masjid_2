@@ -58,6 +58,7 @@
     },
     jumuahTime: '12:45',
     adhanAlertSeconds: 90,
+    beepSeconds: 5,
     screensaverMinutes: 12,
     screenRotation: '90',
     theme: 'navy',

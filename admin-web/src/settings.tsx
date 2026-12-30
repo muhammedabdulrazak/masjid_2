@@ -105,6 +105,7 @@ export function Settings({
     if (part === 'themes') {
       obj.theme = theme;
       for (const k of ['beep', 'weatherEnabled', 'scheduled']) obj[k] = !!f[k];
+      obj.beepSeconds = Math.min(30, Math.max(1, Number(f.beepSeconds) || 5));
       obj.tickers = tickers
         .map((t) => ({ text: (t.text || '').trim(), enabled: !!t.enabled }))
         .filter((t) => t.text);
@@ -302,12 +303,20 @@ export function Settings({
                   min: 10,
                   max: 300,
                 })}
+                <Field
+                  name="beepSeconds"
+                  label="Beep duration to cue imam (seconds)"
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={c.beepSeconds ?? 5}
+                />
                 {field('screensaverMinutes', 'Salah mode (minutes)', 'number', {
                   min: 1,
                   max: 90,
                 })}
                 {[
-                  ['beep', 'Azan audio'],
+                  ['beep', 'Beep at azan time (cue imam)'],
                   ['weatherEnabled', 'Live weather'],
                   ['scheduled', 'Scheduled displays'],
                 ].map(([key, label]) => (

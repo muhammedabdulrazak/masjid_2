@@ -38,7 +38,7 @@ export const defaults: Data = {
   volume: 65,
   beep: true,
   iqBeep: true,
-  beepSeconds: 1,
+  beepSeconds: 5,
   hijriOffset: 0,
   adhanAlertSeconds: 90,
   screensaverMinutes: 12,
