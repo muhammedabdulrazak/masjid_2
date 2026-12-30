@@ -279,9 +279,14 @@ class Rule(Body):
     missed: Literal["skip", "catch_up"] = "skip"
     expiry: Literal["finish", "stop"] = "finish"
     interruption: Literal["resume", "skip", "reschedule"] = "resume"
+    purge: bool = False  # delete the poster once this one-time display is done
 
     @model_validator(mode="after")
     def check(self):
+        if self.purge and self.mode not in ("now", "once"):
+            raise ValueError(
+                "Delete-after-showing applies only to a one-time display"
+            )
         if self.mode != "now" and not self.start:
             raise ValueError("Start required")
         if any(dt and not 1900 <= dt.year <= 2199 for dt in (self.start, self.end)):

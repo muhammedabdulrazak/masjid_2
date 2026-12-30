@@ -5,9 +5,10 @@ from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 
 from .media import can_edit
+from .media import remove as remove_media
 from .models import Command, Content, Device, Schedule, now, uid, utc
 from .prayer import DAY, dates, local, published
 from .schemas import ID, Active, Rule
@@ -109,8 +110,54 @@ def next_due(db, m, s, at):
     return next(occurrences(db, m, s, lo, lo + DAY * (10 + interval // 86400)), None)
 
 
+def purge_shown(db, m):
+    """Delete posters flagged 'delete after showing' once their one-time
+    display window has passed (occurrence + duration + a 2h safety buffer).
+    Removes the poster, every schedule that points at it, and their commands.
+    Idempotent: uses set-based deletes so concurrent syncs can't double-fail.
+    """
+    at = now()
+    for s in db.scalars(
+        scoped(Schedule, m).where(Schedule.cancelled == False)
+    ).all():
+        r = s.rule
+        if not r.get("purge") or r["mode"] not in ("now", "once"):
+            continue
+        start, _ = bounds(s)
+        # Commands for a one-time display stay live for ~2h (duration + grace +
+        # 7200s). Purge only comfortably after that so we never delete a poster
+        # while a TV could still be about to show it.
+        if at < start + (r["duration"] + 7800) * SECOND:
+            continue
+        cid = s.content_id
+        item = db.get(Content, cid)
+        if item and item.image:
+            try:
+                remove_media(item)
+            except Exception:
+                pass
+        sched_ids = select(Schedule.id).where(
+            Schedule.tenant == m.id, Schedule.content_id == cid
+        )
+        db.execute(
+            delete(Command).where(
+                Command.tenant == m.id, Command.schedule_id.in_(sched_ids)
+            )
+        )
+        db.execute(
+            delete(Schedule).where(
+                Schedule.tenant == m.id, Schedule.content_id == cid
+            )
+        )
+        db.execute(
+            delete(Content).where(Content.tenant == m.id, Content.id == cid)
+        )
+    db.flush()
+
+
 def pending(db, m, d):
     at = now()
+    purge_shown(db, m)
     q = scoped(Command, m).where(Command.device_id == d.id, Command.status.in_(OPEN))
     db.execute(
         update(Command)

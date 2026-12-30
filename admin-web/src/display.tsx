@@ -66,6 +66,7 @@ function ScheduleForm({
       interruption: f.interruption,
       missed: f.missed || 'skip',
       expiry: f.expiry || 'finish',
+      purge: (mode === 'now' || mode === 'once') && !!form.get('purge'),
     };
     if (
       await act(
@@ -167,6 +168,12 @@ function ScheduleForm({
         />
       </div>
       {['weekly', 'interval', 'prayer'].includes(mode) && <Weekdays />}
+      {(immediate || mode === 'once') && (
+        <label className="toggle">
+          <input type="checkbox" name="purge" />
+          Delete this poster automatically after it is shown
+        </label>
+      )}
       <fieldset>
         <legend>TVs · leave empty for all</legend>
         <div className="row">
