@@ -105,6 +105,11 @@ class Iqamat(Body):
         return self
 
 
+class Ticker(Body):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+    enabled: bool = True
+
+
 class Config(Body):
     name: Name
     arabic: Brief = ""
@@ -140,6 +145,7 @@ class Config(Body):
     dhikr: Annotated[str, StringConstraints(max_length=2000)] = ""
     dhikrSeconds: int = Field(120, ge=0, le=1800)
     tickerText: Annotated[str, StringConstraints(max_length=2000)] = ""
+    tickers: list[Ticker] = Field([], max_length=50)
     ayahText: Brief = ""
     weatherEnabled: bool = True
     beep: bool = True

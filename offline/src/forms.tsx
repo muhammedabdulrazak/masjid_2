@@ -243,6 +243,41 @@ function Dhikr({ c, update }: { c: Data; update: (c: Data) => void }) {
   );
 }
 
+function Tickers({ c, update }: { c: Data; update: (c: Data) => void }) {
+  const rows: Data[] = c.tickers || [];
+  const change = (tickers: Data[]) => update({ ...c, tickers });
+  return (
+    <div className="stack">
+      <label>Scrolling footer messages</label>
+      {rows.map((item, i) => {
+        const f = field(item, (row) =>
+          change(rows.map((x, j) => (i === j ? row : x))),
+        );
+        return (
+          <div className="stack strip" key={i}>
+            {f('text', 'Message', 'area', { maxLength: 2000, required: true })}
+            <div className="row">
+              {f('enabled', 'Showing', 'check')}
+              <button
+                type="button"
+                onClick={() => change(rows.filter((_, j) => i !== j))}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => change([...rows, { text: '', enabled: true }])}
+      >
+        Add message
+      </button>
+    </div>
+  );
+}
+
 export function Settings({ data, save, go }: Props) {
   const setup = !data.config;
   const [c, set] = useState<Data>(data.config || defaults);
@@ -353,25 +388,27 @@ export function Settings({ data, save, go }: Props) {
       {f('jumuahTime', 'Friday Azan', 'time', { required: true })}
       <Rules c={c} update={set} />
     </>,
-    <div className="gridform">
-      {f('orientation', 'Layout', ['landscape', 'portrait'])}
-      {f('theme', 'Theme', themes)}
-      {f('textColor', 'Primary text colour', 'color')}
-      {f('fontScale', 'Prayer time size %', 'number', { min: 75, max: 125 })}
-      {f('adhanAlertSeconds', 'Azan display seconds', 'number', {
-        min: 5,
-        max: 300,
-      })}
-      {f('screensaverMinutes', 'Salah minutes', 'number', { min: 1, max: 90 })}
-      {f('beep', 'Azan beep', 'check')}
-      {f('iqBeep', 'Iqamat beep', 'check')}
-      {f('beepSeconds', 'Beep seconds', 'number', { min: 1, max: 10 })}
-      {f('volume', 'Volume %', 'number', { min: 0, max: 100 })}
-      {f('scheduled', 'Run schedules', 'check')}
-      {f('preferPoster', 'Prefer posters over QR', 'check')}
-      {f('tickerText', 'Ticker', 'area')}
-      {f('ayahText', 'Ayah banner', 'area')}
-    </div>,
+    <>
+      <div className="gridform">
+        {f('orientation', 'Layout', ['landscape', 'portrait'])}
+        {f('theme', 'Theme', themes)}
+        {f('textColor', 'Primary text colour', 'color')}
+        {f('fontScale', 'Prayer time size %', 'number', { min: 75, max: 125 })}
+        {f('adhanAlertSeconds', 'Azan display seconds', 'number', {
+          min: 5,
+          max: 300,
+        })}
+        {f('screensaverMinutes', 'Salah minutes', 'number', { min: 1, max: 90 })}
+        {f('beep', 'Azan beep', 'check')}
+        {f('iqBeep', 'Iqamat beep', 'check')}
+        {f('beepSeconds', 'Beep seconds', 'number', { min: 1, max: 10 })}
+        {f('volume', 'Volume %', 'number', { min: 0, max: 100 })}
+        {f('scheduled', 'Run schedules', 'check')}
+        {f('preferPoster', 'Prefer posters over QR', 'check')}
+        {f('ayahText', 'Ayah banner', 'area')}
+      </div>
+      <Tickers c={c} update={set} />
+    </>,
     <Dhikr c={c} update={set} />,
     <>
       <div className="gridform">

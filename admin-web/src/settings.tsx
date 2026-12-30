@@ -57,6 +57,16 @@ export function Settings({
       (i) => i.kind === 'logo',
     ) || [];
   const [theme, setTheme] = useState(c.theme);
+  const [tickers, setTickers] = useState<{ text: string; enabled: boolean }[]>(
+    () =>
+      Array.isArray(c.tickers) && c.tickers.length
+        ? (c.tickers as { text: string; enabled: boolean }[])
+        : c.tickerText
+          ? [{ text: c.tickerText as string, enabled: true }]
+          : [],
+  );
+  const setTicker = (i: number, patch: Partial<{ text: string; enabled: boolean }>) =>
+    setTickers((list) => list.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   function field(name: string, label: string, type = 'text', props: Data = {}) {
     return (
       <Field
@@ -95,6 +105,9 @@ export function Settings({
     if (part === 'themes') {
       obj.theme = theme;
       for (const k of ['beep', 'weatherEnabled', 'scheduled']) obj[k] = !!f[k];
+      obj.tickers = tickers
+        .map((t) => ({ text: (t.text || '').trim(), enabled: !!t.enabled }))
+        .filter((t) => t.text);
     }
     const result = await act(
       () =>
@@ -304,7 +317,57 @@ export function Settings({
                   </label>
                 ))}
               </div>
-              {field('tickerText', 'Scrolling notice', 'textarea')}
+              <div className="stack tickers">
+                <label>Scrolling footer messages</label>
+                <p className="hint">
+                  Save several notices and tick which ones to show. Every
+                  enabled message scrolls together along the TV footer; untick
+                  one to hide it without deleting it.
+                </p>
+                {tickers.length === 0 && (
+                  <p className="hint">No saved messages yet.</p>
+                )}
+                {tickers.map((t, i) => (
+                  <div key={i} className="ticker-row">
+                    <label className="toggle">
+                      <input
+                        type="checkbox"
+                        checked={t.enabled}
+                        onChange={(e) => setTicker(i, { enabled: e.target.checked })}
+                      />
+                      {t.enabled ? 'Showing' : 'Hidden'}
+                    </label>
+                    <textarea
+                      rows={2}
+                      maxLength={2000}
+                      value={t.text}
+                      placeholder="e.g. Please keep phones silent inside the Masjid"
+                      onChange={(e) => setTicker(i, { text: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() =>
+                        setTickers((list) => list.filter((_, j) => j !== i))
+                      }
+                    >
+                      <Trash2 />
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTickers((list) => [...list, { text: '', enabled: true }])
+                    }
+                  >
+                    <Plus />
+                    Add message
+                  </button>
+                </div>
+              </div>
             </section>
           </>
         )}

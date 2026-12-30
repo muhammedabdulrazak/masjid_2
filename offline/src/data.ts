@@ -50,6 +50,7 @@ export const defaults: Data = {
   fontScale: 100,
   textColor: '#ffffff',
   tickerText: '',
+  tickers: [],
 };
 const encode = (str: string) =>
   btoa(

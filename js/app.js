@@ -63,7 +63,8 @@
     theme: 'navy',
     showAyahBanner: false,
     ayahText: '﴿ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ﴾',
-    tickerText: 'ദയവായി പള്ളിക്കകത്ത് മൊബൈൽ ഫോൺ സൈലന്റ് ആക്കുക  •  Please keep mobile phones silent inside the Masjid  •  الرجاء إغلاق أو صمت الجوال داخل المسجد  •  Keep the Masjid clean and align your Saf before Iqamah.'
+    tickerText: 'ദയവായി പള്ളിക്കകത്ത് മൊബൈൽ ഫോൺ സൈലന്റ് ആക്കുക  •  Please keep mobile phones silent inside the Masjid  •  الرجاء إغلاق أو صمت الجوال داخل المسجد  •  Keep the Masjid clean and align your Saf before Iqamah.',
+    tickers: []
   };
 
   let config = loadConfig();
@@ -209,7 +210,12 @@
   }
 
   function renderTicker() {
-    const text = config.tickerText?.trim() || DEFAULT_CONFIG.tickerText;
+    const list = Array.isArray(config.tickers)
+      ? config.tickers.filter((t) => t && t.enabled && t.text && t.text.trim())
+      : [];
+    const text = list.length
+      ? list.map((t) => t.text.trim()).join('   \u2726   ')
+      : config.tickerText?.trim() || DEFAULT_CONFIG.tickerText;
     $('ticker-text-1').textContent = text;
     $('ticker-text-2').textContent = text;
   }

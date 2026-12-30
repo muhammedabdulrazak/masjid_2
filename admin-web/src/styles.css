@@ -904,3 +904,32 @@ td button {
 .password-field .reveal:hover {
   opacity: 1;
 }
+
+/* Scrolling footer message list */
+.tickers .hint {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+.ticker-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+.ticker-row textarea {
+  width: 100%;
+}
+.ticker-row .toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding-top: 0.5rem;
+  font-size: 0.85rem;
+}
+@media (max-width: 640px) {
+  .ticker-row {
+    grid-template-columns: 1fr;
+  }
+}
