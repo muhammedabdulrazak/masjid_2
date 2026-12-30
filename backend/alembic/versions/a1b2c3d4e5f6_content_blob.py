@@ -22,8 +22,10 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column("content", sa.Column("blob", sa.LargeBinary(), nullable=True))
+    # Idempotent: the app also ensures this column at startup, so adding it
+    # unconditionally here could clash. IF NOT EXISTS keeps both paths safe.
+    op.execute("ALTER TABLE content ADD COLUMN IF NOT EXISTS blob BYTEA")
 
 
 def downgrade() -> None:
-    op.drop_column("content", "blob")
+    op.execute("ALTER TABLE content DROP COLUMN IF EXISTS blob")

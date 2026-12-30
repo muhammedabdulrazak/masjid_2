@@ -30,6 +30,7 @@ import {
   Building2,
   KeyRound,
   ShieldCheck,
+  Trash2,
   ArrowRight,
   Plus,
   ChevronRight,
@@ -338,6 +339,30 @@ function Platform({ sites }: { sites: Site[] }) {
               <Link to="/users" onClick={() => choose(m.id)}>
                 People
               </Link>
+              <button
+                className="danger"
+                onClick={() => {
+                  if (
+                    confirm(
+                      'Permanently DELETE "' +
+                        m.config.name +
+                        '" and ALL of its data — TVs, posters, QR codes, schedules, staff accounts and history? This cannot be undone.',
+                    ) &&
+                    confirm(
+                      'Final check: erase everything for "' +
+                        m.config.name +
+                        '"?',
+                    )
+                  )
+                    act(
+                      () => request('/m/' + m.id, 'DELETE'),
+                      'Masjid deleted',
+                    );
+                }}
+              >
+                <Trash2 />
+                Delete
+              </button>
             </div>
           </div>
         ))}

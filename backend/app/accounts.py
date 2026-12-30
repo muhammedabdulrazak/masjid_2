@@ -7,10 +7,25 @@ from email.message import EmailMessage
 
 import jwt
 from fastapi import APIRouter, BackgroundTasks, Request, Response
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from . import schemas as s
-from .models import Audit, Content, Device, Login, Masjid, Platform, User, now, utc
+from .models import (
+    Audit,
+    Command,
+    Content,
+    Device,
+    ImportBatch,
+    Login,
+    Masjid,
+    Pair,
+    Platform,
+    PrayerDay,
+    Schedule,
+    User,
+    now,
+    utc,
+)
 from .security import (
     DB,
     Actor,
@@ -257,6 +272,32 @@ def toggle(body: s.Active, db: DB, user: Owner, m: Site):
         for d in db.scalars(scoped(Device, m)):
             d.heartbeat = None
     return save(db, user, m, "masjid.active", active=m.active)
+
+
+@router.delete("/m/{mid}")
+def remove_masjid(db: DB, user: Owner, m: Site):
+    # Permanently delete a masjid and every row that belongs to it, in
+    # foreign-key order (children before parents).
+    mid = m.id
+    name = m.config.get("name")
+    device_ids = select(Device.id).where(Device.tenant == mid)
+    user_ids = select(User.id).where(User.tenant == mid)
+    db.execute(delete(Command).where(Command.tenant == mid))
+    db.execute(delete(Schedule).where(Schedule.tenant == mid))
+    db.execute(delete(Pair).where(Pair.device_id.in_(device_ids)))
+    db.execute(delete(Content).where(Content.tenant == mid))
+    db.execute(delete(Device).where(Device.tenant == mid))
+    db.execute(delete(PrayerDay).where(PrayerDay.tenant == mid))
+    db.execute(delete(ImportBatch).where(ImportBatch.tenant == mid))
+    db.execute(delete(Login).where(Login.user_id.in_(user_ids)))
+    db.execute(delete(Audit).where(Audit.tenant == mid))
+    db.execute(delete(User).where(User.tenant == mid))
+    db.delete(m)
+    db.flush()
+    # Platform-level audit (not tied to the now-deleted masjid).
+    audit(db, user, "masjid.deleted", None, masjid=mid, name=name)
+    db.commit()
+    return {"ok": True}
 
 
 @router.get("/m/{mid}/users")

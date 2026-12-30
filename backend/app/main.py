@@ -6,11 +6,33 @@ from sqlalchemy.exc import IntegrityError
 
 from . import accounts, devices, media, scheduling, timetables
 from .config import settings
+from .database import engine
 from .security import DB, cache
 
 app = FastAPI(title="Smart Masjid", version="1.0.0")
 for group in (accounts, timetables, devices, media, scheduling):
     app.include_router(group.router, prefix="/api")
+
+
+def ensure_schema():
+    """Make sure columns added after the initial migration exist, so the app
+    works on hosts where migrations are not run separately (e.g. serverless).
+    Idempotent and safe: ``ADD COLUMN IF NOT EXISTS`` is a no-op once present.
+    """
+    statements = [
+        "ALTER TABLE content ADD COLUMN IF NOT EXISTS blob BYTEA",
+    ]
+    try:
+        with engine.begin() as conn:
+            for sql in statements:
+                conn.execute(text(sql))
+    except Exception:
+        # Non-Postgres (e.g. test SQLite) or insufficient privileges: the
+        # schema is then expected to be created by metadata/migrations instead.
+        pass
+
+
+ensure_schema()
 
 
 @app.middleware("http")
